@@ -1,7 +1,8 @@
 const ImageKit=require('@imagekit/nodejs')
 const {toFile}=require('@imagekit/nodejs')
 const postModel=require('../models/post.model')
-const jwt=require('jsonwebtoken')
+const jwt=require('jsonwebtoken');
+const userModel = require('../models/user.model');
 const client = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY, // This is the default and can be omitted
 });
@@ -18,22 +19,52 @@ const createPostController=async(req,res)=>{
     
 })
 
-const token=req.cookies.token
 
-if(!token){
-  return res.status(401).json({
-    messae:"token not provided unauthorized access"
-  })
+
+let visibleAt=new Date()
+if(req.body.unlockAt){
+   visibleAt = new Date(req.body.unlockAt);
 }
-const decoded= jwt.verify(token,process.env.JWT_SECRET)
+
 
 
  const post= await postModel.create({
   caption:req.body.caption,
   imgUrl:file.url,
-  user:decoded.id
+  user:req.user.id,
+  visibleAt,
+  unlockAt:req.body.unlockAt||null
   
  })
+
+ let userId=req.user.id
+
+ const user=await userModel.findById(userId)
+
+ const today=new Date()
+ today.setHours(0,0,0,0)
+if(!user.lastPostedAt){
+  user.streakCount=1
+  user.lastPostedAt = today;
+}else{
+  const last = new Date(user.lastPostedAt);
+      last.setHours(0, 0, 0, 0);
+
+      const diff = (today - last) / (1000 * 60 * 60 * 24);
+
+        if (diff === 1) {
+        user.streakCount += 1;
+        user.lastPostedAt = today;
+      } else if (diff > 1) {
+        user.streakCount = 1;
+        user.lastPostedAt = today;
+      }
+    }
+
+    
+    await user.save();
+
+
 
  
  res.status(201).json({
@@ -43,5 +74,48 @@ const decoded= jwt.verify(token,process.env.JWT_SECRET)
    
 }
 
+const getPostController=async(req,res)=>{
+  
+  
+   const posts=await postModel.find({user:req.user.id})
 
-module.exports={createPostController}
+
+   return res.status(200).json({
+    message:"post fetched sucessfully",
+    posts
+   })
+}
+
+const getPostDetailsController=async(req,res)=>{
+  
+  const userId=req.user.id
+const postId=req.params.postid
+
+  const post=await postModel.findById(postId)
+
+  if(!post){
+  return  res.status(404).json({
+      message:"post not found"
+    })
+  }
+
+  const isValidUser= post.user.toString()===userId
+//  const isValidUser= post.user.equals(userId)
+  
+
+  if(!isValidUser){
+    return res.status(403).json({
+      message:"Forbidden Content"
+    })
+  }
+
+  return res.status(200).json({
+    message:"post fetched success",
+    post
+  })
+
+
+}
+
+
+module.exports={createPostController,getPostController,getPostDetailsController}

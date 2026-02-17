@@ -21,9 +21,28 @@ const userSchema=new mongoose.Schema({
       profileImage:{
         type:String,
         default:"https://ik.imagekit.io/yhpyhjdvf/auth/vector-flat-illustration-grayscale-avatar-user-profile-person-icon-gender-neutral-silhouette-profile-picture-suitable-social-media-profiles-icons-screensavers-as-templatex9xa_719432-2210.avif"
+      },
+      location:{
+          type:{
+            type:String,
+            enum:['Point'],
+            default:'Point'
+          },
+          coordinates: {
+      type: [Number], 
+      default: [0, 0]
+    }
+      },
+      streakCount:{
+        type:Number,
+        default:0
+      },
+      lastPostedAt:{
+        type:Date,
+        default:null
       }
 })
-
+userSchema.index({ location: '2dsphere' })
 
 const userModel=mongoose.model("users",userSchema)
 

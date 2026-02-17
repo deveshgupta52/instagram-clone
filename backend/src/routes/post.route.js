@@ -1,10 +1,14 @@
 const express=require('express')
-const { createPostController } = require('../controllers/post.controller')
+const { createPostController, getPostController, getPostDetailsController } = require('../controllers/post.controller')
 const postRouter=express.Router()
 const multer=require('multer')
+const identifyUser = require('../middlewares/auth.middleware')
 const upload=multer({storage:multer.memoryStorage()})
 
-postRouter.post('/',upload.single("chacha"),createPostController)
+postRouter.post('/',upload.single("chacha"),identifyUser,createPostController)
+postRouter.get('/',identifyUser,getPostController)
+postRouter.get('/details/:postid',identifyUser,getPostDetailsController)
+
 
 
 module.exports=postRouter
