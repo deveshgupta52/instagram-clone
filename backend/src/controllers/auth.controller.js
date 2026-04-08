@@ -55,7 +55,7 @@ const loginController=async(req,res)=>{
             {email},
             {username}
         ]
-    })
+    }).select("+password")
 
     if(!user){
         return res.status(404).json({
@@ -92,5 +92,26 @@ const loginController=async(req,res)=>{
 
 }
 
+const getMeController=async (req,res)=>{
+        const userId=req.user.id
 
-module.exports={loginController,registerController}
+        const user=await userModel.findById(userId)
+
+        if(!user){
+            res.status(404).json({
+                message:"user not found"
+            })
+        }
+
+        res.status(200).json({
+            user:{
+                username:user.username,
+                email:user.email,
+                bio:user.bio,
+                profileImage:user.profileImage
+            }
+        })
+}
+
+
+module.exports={loginController,registerController,getMeController}

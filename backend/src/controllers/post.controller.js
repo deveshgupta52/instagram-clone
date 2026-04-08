@@ -4,6 +4,8 @@ const postModel=require('../models/post.model')
 const jwt=require('jsonwebtoken');
 const userModel = require('../models/user.model');
 const likeModel = require('../models/like.model');
+const { getIo } = require('../socket/server.socket');
+const { uploadImage } = require('../utils/imagekit');
 const client = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY, // This is the default and can be omitted
 });
@@ -11,14 +13,7 @@ const client = new ImageKit({
 
 const createPostController=async(req,res)=>{
 
-    
-    const file=await client.files.upload({
-        file:await toFile(Buffer.from(req.file.buffer),'file'),
-        fileName:'image',
-        folder:"insta-clone"
-
-    
-})
+    const imgUrl = await uploadImage(req.file.buffer, 'post-image', 'insta-clone')
 
 
 
@@ -31,7 +26,7 @@ if(req.body.unlockAt){
 
  const post= await postModel.create({
   caption:req.body.caption,
-  imgUrl:file.url,
+  imgUrl:imgUrl,
   user:req.user.id,
   visibleAt,
   unlockAt:req.body.unlockAt||null
@@ -135,9 +130,17 @@ const likePostController=async(req,res)=>{
           user:username
         })
 
+        const likesCount=await likeModel.countDocuments({post:postId})
+
+        getIo().to("feed").emit("postLiked",{
+          postId,
+          likesCount
+        })
+
         res.status(201).json({
           message:"post liked successfully",
-          like
+          like,
+          likesCount
         })
 }
 
@@ -145,23 +148,49 @@ const unlikePostController=async(req,res)=>{
   const username=req.user.username
   const postId=req.params.postid
 
-
-
   const like=await likeModel.findOne({
     post:postId,
     user:username
   })
 
   if(!like){
-    res.status(404).json({
+    return res.status(404).json({
       message:"like not found"
     })
   }
     await likeModel.findByIdAndDelete(like._id)
 
+    const likesCount=await likeModel.countDocuments({post:postId})
+
+    getIo().to("feed").emit("postLiked",{
+      postId,
+      likesCount
+    })
+
     res.status(200).json({
-      message:"post unlike successfully"
+      message:"post unlike successfully",
+      likesCount
     })
 }
 
-module.exports={createPostController,getPostController,getPostDetailsController,likePostController,unlikePostController}
+const getFeedController=async(req,res)=>{
+  const user=req.user
+  console.log(user)
+      const posts=await Promise.all((await postModel.find().sort({ createdAt: -1 }).populate("user").lean())
+       .map(async (post)=>{
+            const isLiked=await likeModel.findOne({
+              user:user.username,
+              post:post._id
+            })
+          post.isLiked= !!isLiked
+          post.likesCount=await likeModel.countDocuments({post:post._id})
+         return post
+       }))
+      
+      res.status(200).json({
+        message:"post fetched successfully",
+        posts
+      })
+}
+
+module.exports={createPostController,getPostController,getPostDetailsController,likePostController,unlikePostController,getFeedController}

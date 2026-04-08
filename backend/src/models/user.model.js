@@ -15,7 +15,8 @@ const userSchema=new mongoose.Schema({
       },
       password:{
         type:String,
-         required:[true,"password is required"]
+         required:[true,"password is required"],
+         select:false
       },
       bio:String,
       profileImage:{
@@ -43,6 +44,7 @@ const userSchema=new mongoose.Schema({
       }
 })
 userSchema.index({ location: '2dsphere' })
+userSchema.index({ username: "text" })
 
 const userModel=mongoose.model("users",userSchema)
 
