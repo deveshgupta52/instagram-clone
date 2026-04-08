@@ -3,6 +3,7 @@ const {toFile}=require('@imagekit/nodejs')
 const postModel=require('../models/post.model')
 const jwt=require('jsonwebtoken');
 const userModel = require('../models/user.model');
+const likeModel = require('../models/like.model');
 const client = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY, // This is the default and can be omitted
 });
@@ -117,5 +118,50 @@ const postId=req.params.postid
 
 }
 
+const likePostController=async(req,res)=>{
+        const username=req.user.username
+        const postId=req.params.postid
 
-module.exports={createPostController,getPostController,getPostDetailsController}
+        const post=await postModel.findById(postId)
+
+        if(!post){
+          return res.status(404).json({
+            message:"you are trying to like post that does not exists"
+          })
+        }
+
+       const like= await likeModel.create({
+          post:postId,
+          user:username
+        })
+
+        res.status(201).json({
+          message:"post liked successfully",
+          like
+        })
+}
+
+const unlikePostController=async(req,res)=>{
+  const username=req.user.username
+  const postId=req.params.postid
+
+
+
+  const like=await likeModel.findOne({
+    post:postId,
+    user:username
+  })
+
+  if(!like){
+    res.status(404).json({
+      message:"like not found"
+    })
+  }
+    await likeModel.findByIdAndDelete(like._id)
+
+    res.status(200).json({
+      message:"post unlike successfully"
+    })
+}
+
+module.exports={createPostController,getPostController,getPostDetailsController,likePostController,unlikePostController}

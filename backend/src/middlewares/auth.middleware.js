@@ -14,7 +14,7 @@ const identifyUser=async(req,res,next)=>{
 
     try{
         decoded=jwt.verify(token,process.env.JWT_SECRET)
-        console.log(decoded)
+    
         
     }catch(err){
         return res.status(401).json({

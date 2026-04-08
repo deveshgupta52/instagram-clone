@@ -31,7 +31,7 @@ const hashedPassword=await bcrypt.hash(password,10)
    })
 
 
-   const token=jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:'1h'})
+   const token=jwt.sign({id:user._id,username:user.username},process.env.JWT_SECRET,{expiresIn:'1h'})
 
    res.cookie("token",token)
 
@@ -76,7 +76,7 @@ const loginController=async(req,res)=>{
         })
     }
 
-    const token=jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:'1d'})
+    const token=jwt.sign({id:user._id,username:user.username},process.env.JWT_SECRET,{expiresIn:'1d'})
 
     res.cookie("token",token)
 
