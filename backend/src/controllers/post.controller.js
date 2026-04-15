@@ -6,6 +6,7 @@ const userModel = require('../models/user.model');
 const likeModel = require('../models/like.model');
 const { getIo } = require('../socket/server.socket');
 const { uploadImage } = require('../utils/imagekit');
+const commentModel = require('../models/comment.model');
 const client = new ImageKit({
   privateKey: process.env.IMAGEKIT_PRIVATE_KEY, // This is the default and can be omitted
 });
@@ -173,24 +174,91 @@ const unlikePostController=async(req,res)=>{
     })
 }
 
-const getFeedController=async(req,res)=>{
-  const user=req.user
-  console.log(user)
-      const posts=await Promise.all((await postModel.find().sort({ createdAt: -1 }).populate("user").lean())
-       .map(async (post)=>{
-            const isLiked=await likeModel.findOne({
-              user:user.username,
-              post:post._id
-            })
-          post.isLiked= !!isLiked
-          post.likesCount=await likeModel.countDocuments({post:post._id})
-         return post
-       }))
-      
-      res.status(200).json({
-        message:"post fetched successfully",
-        posts
-      })
+const followModel = require('../models/follow.model');
+
+const getFeedController = async (req, res) => {
+    try {
+        const user = req.user;
+        const myUsername = user.username;
+
+        // 1. Get lists of usernames the user follows and who follow them
+        const following = await followModel.find({ follower: myUsername, status: "accepted" }).select("followee");
+        const followingNames = following.map(f => f.followee);
+
+        const followers = await followModel.find({ followee: myUsername, status: "accepted" }).select("follower");
+        const followerNames = followers.map(f => f.follower);
+
+        // 2. Use aggregation to fetch, prioritize, and filter posts
+        const posts = await postModel.aggregate([
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "user",
+                    foreignField: "_id",
+                    as: "userDetails"
+                }
+            },
+            { $unwind: "$userDetails" },
+            {
+                $addFields: {
+                    priority: {
+                        $cond: {
+                            if: { $eq: ["$userDetails.username", myUsername] },
+                            then: 0,
+                            else: {
+                                $cond: {
+                                    if: { $in: ["$userDetails.username", followingNames] },
+                                    then: 1,
+                                    else: {
+                                        $cond: {
+                                            if: { $in: ["$userDetails.username", followerNames] },
+                                            then: 2,
+                                            else: 3
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            // Filter: Only include Self (0), Following (1), and Followers (2)
+            { $match: { priority: { $lt: 3 } } },
+            { $sort: { createdAt: -1, priority: 1 } },
+            {
+                $project: {
+                    "userDetails.password": 0,
+                    "userDetails.email": 0,
+                    priority: 0
+                }
+            }
+        ]);
+
+        // 3. Add like status and count (Mapped for performance)
+        const postsWithStats = await Promise.all(posts.map(async (post) => {
+            const isLiked = await likeModel.findOne({
+                user: myUsername,
+                post: post._id
+            });
+            const likesCount = await likeModel.countDocuments({ post: post._id });
+            const commentsCount = await commentModel.countDocuments({ postId: post._id });
+            
+            return {
+                ...post,
+                user: post.userDetails,
+                isLiked: !!isLiked,
+                likesCount,
+                commentsCount
+            };
+        }));
+
+        res.status(200).json({
+            message: "post fetched successfully",
+            posts: postsWithStats
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Server error", error: error.message });
+    }
 }
 
 module.exports={createPostController,getPostController,getPostDetailsController,likePostController,unlikePostController,getFeedController}

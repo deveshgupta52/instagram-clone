@@ -24,6 +24,7 @@ const hashedPassword=await bcrypt.hash(password,10)
 
    const user=await userModel.create({
     username,
+    _id:user._id,
     email,
     password:hashedPassword,
     bio,
@@ -83,6 +84,7 @@ const loginController=async(req,res)=>{
     res.status(200).json({
         message:"user logged in",
         user:{
+            _id:user._id,
             username:user.username,
             email:user.email,
             bio:user.bio,
@@ -105,6 +107,7 @@ const getMeController=async (req,res)=>{
 
         res.status(200).json({
             user:{
+                _id:user._id,
                 username:user.username,
                 email:user.email,
                 bio:user.bio,
@@ -113,5 +116,31 @@ const getMeController=async (req,res)=>{
         })
 }
 
+const checkUsernameAvailabilityController = async (req, res) => {
+    try {
+        const { username } = req.params;
+        if (!username) {
+            return res.status(400).json({ message: "Username is required" });
+        }
 
-module.exports={loginController,registerController,getMeController}
+        const user = await userModel.findOne({ username });
+        if (user) {
+            return res.status(200).json({ available: false, message: "Username is already taken" });
+        }
+
+        return res.status(200).json({ available: true, message: "Username is available" });
+    } catch (error) {
+        console.error("Check username error:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+const logoutController=async (req,res)=>{
+    res.clearCookie("token")
+    res.status(200).json({
+        message:"user logged out"
+    })
+}
+
+
+module.exports={loginController,registerController,getMeController,checkUsernameAvailabilityController,logoutController}

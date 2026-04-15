@@ -2,7 +2,6 @@ import { useState, useRef } from 'react'
 import { usePost } from '../hooks/usePost'
 import { useNavigate } from 'react-router'
 import { ImagePlus, X, ArrowLeft } from 'lucide-react'
-import Sidebar from '../../shared/components/Sidebar'
 
 const CreatePost = () => {
   const [caption, setCaption] = useState('')
@@ -34,9 +33,8 @@ const CreatePost = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-black overflow-x-hidden">
-      <Sidebar />
-      <main className="flex-1 ml-[72px] flex items-center justify-center p-8 text-white">
+    <div className='flex flex-col h-full overflow-y-auto no-scrollbar'>
+      <div className="flex-1 flex items-center justify-center p-4 md:p-8 text-white">
         <div className="w-full max-w-lg">
           {/* Header */}
           <div className="flex items-center gap-4 mb-8">
@@ -78,7 +76,6 @@ const CreatePost = () => {
                       alt="Preview"
                       className="w-full h-full object-cover"
                     />
-                    {/* Remove Button */}
                     <button
                       type="button"
                       onClick={removeImage}
@@ -143,7 +140,7 @@ const CreatePost = () => {
             </button>
           </form>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

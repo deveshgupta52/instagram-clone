@@ -1,7 +1,8 @@
 import axios from 'axios'
+import { API_URL } from '../../shared/services/apiConfig'
 
 const api=axios.create({
-    baseURL:"http://localhost:3000/api/auth",
+    baseURL:`${API_URL}/auth`,
     withCredentials:true
 })
 
@@ -18,5 +19,15 @@ export const register=async(username,email,password)=>{
 
 export const getMe=async()=>{
    const response=await api.get('/get-me')
+   return response.data
+}
+
+export const checkUsernameAvailability=async(username)=>{
+    const response=await api.get(`/check-username/${username}`)
+    return response.data
+}
+
+export const logout=async()=>{
+   const response=await api.post('/logout')
    return response.data
 }

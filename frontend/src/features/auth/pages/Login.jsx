@@ -1,7 +1,10 @@
-import React, { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
+import { useSelector, useDispatch } from 'react-redux'
+import { setError } from '../auth.slice'
 import logo from '../../../assets/logo.png'
+import { Loader2, AlertCircle } from 'lucide-react'
 
 const PeopleIllustration = () => (
   <div className="relative w-full h-80 mb-8 flex items-center justify-center">
@@ -67,8 +70,16 @@ const Login = () => {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
-  const { loading, handleLogin } = useAuth()
+  
+  const { handleLogin } = useAuth()
+  const { loading, error } = useSelector(state => state.auth)
   const navigate = useNavigate()
+  const dispatch = useDispatch()
+
+  // Clear errors on mount
+  useEffect(() => {
+    dispatch(setError(null))
+  }, [dispatch])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -76,44 +87,46 @@ const Login = () => {
     navigate('/')
   }
 
-  if (loading) {
-    return (
-      <main className="min-h-screen flex items-center justify-center bg-gradient-to-b from-primary-900 to-primary-800">
-        <h1 className="text-3xl font-bold text-primary-500">Loading...</h1>
-      </main>
-    )
-  }
+  // Remove the full-page loading screen to allow button loading state
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary-900 via-primary-800 to-primary-900 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 flex items-center justify-center p-4">
       <div className="w-full max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          
+
           {/* Left side - Illustration */}
           <div className="hidden md:flex flex-col items-center justify-center">
-            <h2 className="text-4xl font-bold text-primary-500 mb-4 text-center">
+            <h2 className="text-4xl   mb-4 text-center">
               Connect with Community
             </h2>
             <PeopleIllustration />
-            <p className="text-primary-600 text-center text-lg font-medium">
-              Join thousands of users sharing moments
+            <p className=" text-center text-md">
+              Connect with the users around you
             </p>
           </div>
 
           {/* Right side - Login Form */}
-          <div className="bg-gradient-to-b from-primary-800 to-primary-700 rounded-2xl p-8 shadow-2xl border border-primary-600 border-opacity-30">
+          <div className="bg-gradient-to-b from-neutral-950  rounded-2xl p-8 ">
             <div className="mb-8 text-center flex flex-col items-center">
               <img src={logo} alt="Radius" className="w-16 h-16 mb-4" />
-              <h1 className="text-4xl font-bold text-white mb-2 tracking-tight">
+              <h1 className="text-4xl font-medium text-white mb-2 tracking-tight">
                 Radius
               </h1>
-              <p className="text-primary-400">Welcome back</p>
+              <p className="text-primary-400">connect again</p>
             </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-center gap-3 text-red-500 animate-in fade-in slide-in-from-top-2 duration-300">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <p className="text-sm font-medium">{error}</p>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Username Input */}
               <div>
-                <label className="block text-sm font-semibold text-primary-300 mb-2">
+                <label className="block text-sm  text-primary-300 mb-2">
                   Username
                 </label>
                 <input
@@ -123,13 +136,14 @@ const Login = () => {
                   id="username"
                   placeholder="Enter your username"
                   value={username}
-                  className="w-full rounded-lg border-2 border-primary-600 border-opacity-30 bg-primary-900 bg-opacity-50 px-4 py-3 text-white placeholder:text-primary-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-opacity-50 transition"
+                  className="w-full rounded-lg px-4 py-3 pr-12 text-white bg-neutral-950 outline-none border border-transparent focus:border-neutral-700 transition"
+                  disabled={loading}
                 />
               </div>
 
               {/* Password Input */}
               <div>
-                <label className="block text-sm font-semibold text-primary-300 mb-2">
+                <label className="block text-sm  text-primary-300 mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -140,7 +154,8 @@ const Login = () => {
                     id="password"
                     placeholder="Enter your password"
                     value={password}
-                    className="w-full rounded-lg border-2 border-primary-600 border-opacity-30 bg-primary-900 bg-opacity-50 px-4 py-3 pr-12 text-white placeholder:text-primary-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-opacity-50 transition"
+                    className="w-full rounded-lg px-4 py-3 pr-12 text-white bg-neutral-950 outline-none border border-transparent focus:border-neutral-700 transition"
+                    disabled={loading}
                   />
                   <button
                     type="button"
@@ -165,9 +180,17 @@ const Login = () => {
               {/* Login Button */}
               <button
                 type="submit"
-                className="w-full mt-8 rounded-lg bg-gradient-to-r from-primary-600 to-primary-500 px-6 py-3 font-bold text-primary-900 hover:from-primary-500 hover:to-primary-400 transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                disabled={loading}
+                className="w-full mt-8 rounded-lg bg-white px-6 py-3 font-bold text-primary-900 hover:bg-neutral-200 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Sign In
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Signing In...
+                  </>
+                ) : (
+                  "Sign In"
+                )}
               </button>
             </form>
 
@@ -180,11 +203,11 @@ const Login = () => {
 
             {/* Register Link */}
             <div className="text-center">
-              <p className="text-primary-300">
+              <p className='text-sm'>
                 Don't have an account?{' '}
                 <Link
                   to="/register"
-                  className="font-bold text-primary-500 hover:text-primary-400 transition"
+                  className="text-sm text-blue-500"
                 >
                   Sign up here
                 </Link>

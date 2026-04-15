@@ -4,13 +4,13 @@ import { router } from './AppRoutes'
 import './index.css'
 import { useAuth } from '../features/auth/hooks/useAuth'
 const App = () => {
-  const {handleGetMe}=useAuth()
+  const { handleGetMe } = useAuth()
 
-  useEffect(()=>{
-     handleGetMe()
-  },[])
+  useEffect(() => {
+    handleGetMe()
+  }, [])
   return (
-     <RouterProvider router={router} />
+    <RouterProvider router={router} />
   )
 }
 

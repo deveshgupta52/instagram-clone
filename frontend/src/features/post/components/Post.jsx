@@ -1,28 +1,41 @@
 import React, { useState } from 'react'
 import { Heart, MessageCircle, Send, Bookmark } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { usePost } from '../hooks/usePost'
 
 const PROFILE_IMAGE_PLACEHOLDER = "https://ik.imagekit.io/yhpyhjdvf/auth/vector-flat-illustration-grayscale-avatar-user-profile-person-icon-gender-neutral-silhouette-profile-picture-suitable-social-media-profiles-icons-screensavers-as-templatex9xa_719432-2210.avif"
 
-const Post = ({ post }) => {
+const Post = ({ post, onCommentClick }) => {
   const { handleLikePost, handleUnlikePost } = usePost()
   const [showFullCaption, setShowFullCaption] = useState(false)
+  const navigate = useNavigate()
 
   const caption = post.caption || ''
   const isLongCaption = caption.length > 80
+
+  const goToProfile = (e) => {
+    e.stopPropagation()
+    if (post.user?.username) navigate(`/profile/${post.user.username}`)
+  }
 
   return (
     <div className="border-b border-neutral-800 pb-4">
       {/* Post Header - Profile Image & Username */}
       <div className="flex items-center gap-3 py-3">
-        <div className="w-9 h-9 rounded-full overflow-hidden bg-neutral-800 shrink-0">
+        <div
+          onClick={goToProfile}
+          className="w-9 h-9 rounded-full overflow-hidden bg-neutral-800 shrink-0 cursor-pointer"
+        >
           <img
             src={post.user?.profileImage || PROFILE_IMAGE_PLACEHOLDER}
             alt={post.user?.username}
             className="w-full h-full object-cover"
           />
         </div>
-        <span className="text-sm font-semibold text-white">
+        <span
+          onClick={goToProfile}
+          className="text-sm font-semibold text-white cursor-pointer hover:opacity-70 transition-opacity"
+        >
           {post.user?.username}
         </span>
       </div>
@@ -50,11 +63,10 @@ const Post = ({ post }) => {
           >
             <Heart
               size={22}
-              className={`transition-colors ${
-                post.isLiked
+              className={`transition-colors ${post.isLiked
                   ? 'fill-red-500 text-red-500'
                   : 'text-white group-hover:text-neutral-400'
-              }`}
+                }`}
             />
             <span className="text-xs text-neutral-400">
               {post.likesCount ?? 0}
@@ -62,7 +74,10 @@ const Post = ({ post }) => {
           </button>
 
           {/* Comment */}
-          <button className="flex items-center gap-1.5 group">
+          <button
+            onClick={() => onCommentClick?.(post)}
+            className="flex items-center gap-1.5 group"
+          >
             <MessageCircle
               size={22}
               className="text-white group-hover:text-neutral-400 transition-colors"
@@ -96,7 +111,10 @@ const Post = ({ post }) => {
       {/* Caption with more/less toggle */}
       {caption && (
         <div className="px-1 pt-2 text-sm break-words overflow-hidden" style={{ overflowWrap: 'anywhere' }}>
-          <span className="font-semibold text-white mr-1.5">
+          <span
+            onClick={goToProfile}
+            className="font-semibold text-white mr-1.5 cursor-pointer hover:opacity-70 transition-opacity"
+          >
             {post.user?.username}
           </span>
           <span className="text-neutral-300">

@@ -46,7 +46,7 @@ const Modal = ({ isOpen, onClose, children, title, maxWidth = "max-w-sm" }) => {
         </div>
 
         {/* Body */}
-        <div className="max-h-[70vh] overflow-y-auto custom-scrollbar">
+        <div>
           {children}
         </div>
       </div>

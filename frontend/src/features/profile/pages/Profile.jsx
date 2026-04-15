@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useParams, useNavigate } from 'react-router'
-import Sidebar from '../../shared/components/Sidebar'
-import { Grid, Edit3, UserPlus, UserCheck, Clock, Loader2, Heart } from 'lucide-react'
+import { Grid, Edit3, UserPlus, UserCheck, Loader2, Heart, LogOut, MessageCircle } from 'lucide-react'
 import { useProfile } from '../hooks/useprofile'
 import Modal from '../../shared/components/Modal'
 import UserListContent from '../components/UserListContent'
 import PostDetailContent from '../components/PostDetailContent'
+import { useAuth } from '../../auth/hooks/useAuth'
 
 const Profile = () => {
   const { username } = useParams()
   const navigate = useNavigate()
   const { handleGetProfile, handleGetFollowers, handleGetFollowing, handleFollowUser, handleUnfollowUser } = useProfile()
+  const { handleLogout } = useAuth()
+  
+  const handleMessageClick = () => {
+    navigate('/messages', { state: { selectedUser: displayUser } })
+  }
+
+  const onLogout = async () => {
+    await handleLogout()
+    navigate('/login')
+  }
   
   const { profile, loading, followers, following } = useSelector((state) => state.profile)
   
@@ -65,18 +75,14 @@ const Profile = () => {
 
   if (loading && !displayUser) {
     return (
-      <div className='flex min-h-screen bg-black text-white'>
-        <Sidebar />
-        <main className='flex-1 ml-[72px] flex items-center justify-center'>
-          <Loader2 size={32} className="animate-spin text-neutral-500" />
-        </main>
+      <div className='flex items-center justify-center h-full'>
+        <Loader2 size={32} className="animate-spin text-neutral-500" />
       </div>
     )
   }
 
   return (
-    <div className='flex min-h-screen bg-black text-white'>
-      <Sidebar />
+    <div className='flex flex-col h-full overflow-y-auto no-scrollbar'>
 
       {/* Followers Modal */}
       <Modal 
@@ -113,7 +119,7 @@ const Profile = () => {
         {activePost && <PostDetailContent post={activePost} user={displayUser} />}
       </Modal>
 
-      <main className='flex-1 ml-[72px] flex flex-col items-center py-10 px-4 md:px-10 overflow-y-auto'>
+      <div className='flex flex-col items-center py-6 md:py-10 px-4 md:px-10'>
         <div className="max-w-4xl w-full">
 
           {/* Profile Header */}
@@ -135,6 +141,7 @@ const Profile = () => {
                 <h2 className="text-xl md:text-2xl font-semibold tracking-tight">{displayUser?.username}</h2>
                 <div className="flex gap-2">
                   {isOwnProfile ? (
+                  <div className="flex gap-2">
                     <button
                       onClick={() => navigate('/edit-profile')}
                       className="px-4 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2"
@@ -142,18 +149,38 @@ const Profile = () => {
                       <Edit3 size={16} />
                       Edit profile
                     </button>
+                    <button
+                      onClick={onLogout}
+                      className="px-4 py-1.5 bg-neutral-800 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 border border-transparent rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-neutral-300"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  </div>
                   ) : (
                     <>
                       {isFollowing ? (
-                        <button onClick={handleUnfollow} className="px-5 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
-                          <UserCheck size={16} />
-                          Following
-                        </button>
+                        <div className="flex gap-2">
+                          <button onClick={handleUnfollow} className="px-5 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <UserCheck size={16} />
+                            Following
+                          </button>
+                          <button onClick={handleMessageClick} className="px-5 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <MessageCircle size={16} />
+                            Message
+                          </button>
+                        </div>
                       ) : (
-                        <button onClick={handleFollow} className="px-5 py-1.5 bg-blue-500 hover:bg-blue-600 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
-                          <UserPlus size={16} />
-                          Follow
-                        </button>
+                        <div className="flex gap-2">
+                          <button onClick={handleFollow} className="px-5 py-1.5 bg-blue-500 hover:bg-blue-600 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <UserPlus size={16} />
+                            Follow
+                          </button>
+                          <button onClick={handleMessageClick} className="px-5 py-1.5 bg-neutral-800 hover:bg-neutral-700 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2">
+                            <MessageCircle size={16} />
+                            Message
+                          </button>
+                        </div>
                       )}
                     </>
                   )}
@@ -224,7 +251,7 @@ const Profile = () => {
             )}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { Search, Loader2, Heart, Grid } from 'lucide-react'
-import Sidebar from '../../shared/components/Sidebar'
 import { getFeed } from '../../post/services/post.api'
 import Modal from '../../shared/components/Modal'
 import PostDetailContent from '../../profile/components/PostDetailContent'
@@ -43,9 +42,7 @@ const Explore = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-black overflow-x-hidden">
-      <Sidebar />
-      
+    <div className='flex flex-col h-full overflow-y-auto no-scrollbar'>
       {/* Post Detail Modal */}
       <Modal 
         isOpen={modalOpen} 
@@ -55,7 +52,7 @@ const Explore = () => {
         {activePost && <PostDetailContent post={activePost} user={activePost.user} />}
       </Modal>
 
-      <main className="flex-1 ml-[72px] p-6 text-white overflow-y-auto">
+      <div className="flex-1 p-4 md:p-8 text-white">
         {/* Search Bar */}
         <div className="max-w-xl mx-auto mb-10">
           <div className="relative">
@@ -105,7 +102,7 @@ const Explore = () => {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

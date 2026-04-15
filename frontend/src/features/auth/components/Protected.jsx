@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Navigate } from 'react-router'
 import { useSelector } from 'react-redux'
 import { connectSocket, disconnectSocket } from '../../shared/services/socket.service'
@@ -8,7 +8,7 @@ const Protected = ({children}) => {
 
     useEffect(()=>{
         if(user){
-            connectSocket()
+            connectSocket(user._id)
         }
         return ()=>{
             disconnectSocket()
@@ -19,7 +19,7 @@ const Protected = ({children}) => {
         return <div>Loading...</div>
     }
 
-    if(!user){
+    if(!user && !loading){
         return <Navigate to="/login" />
     }
   return (

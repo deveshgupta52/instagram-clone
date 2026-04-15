@@ -4,21 +4,10 @@ import { useSelector } from 'react-redux'
 import { useNotification } from '../hooks/useNotification'
 import { useProfile } from '../../profile/hooks/useprofile'
 import { useNavigate } from 'react-router'
+import formatTimeAgo from '../../utils/formatTime'
 
 const PROFILE_IMAGE_PLACEHOLDER = "https://ik.imagekit.io/yhpyhjdvf/auth/vector-flat-illustration-grayscale-avatar-user-profile-person-icon-gender-neutral-silhouette-profile-picture-suitable-social-media-profiles-icons-screensavers-as-templatex9xa_719432-2210.avif"
 
-const formatTimeAgo = (timestamp) => {
-  const seconds = Math.floor((new Date() - new Date(timestamp)) / 1000)
-  if (seconds < 60) return "just now"
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
-  const days = Math.floor(hours / 24)
-  if (days < 7) return `${days}d`
-  if (days < 30) return `${Math.floor(days / 7)}w`
-  return `${Math.floor(days / 30)}mo`
-}
 
 const getNotificationMessage = (type) => {
   switch (type) {
@@ -160,7 +149,7 @@ const Notification = ({ isOpen, onClose }) => {
   if (!isOpen) return null
 
   return (
-    <div className="fixed top-0 left-[72px] h-screen bg-black border-r border-neutral-800 z-40 flex flex-col shadow-2xl w-[380px] text-white">
+    <div className="fixed top-0 md:left-[72px] left-0 h-screen bg-black border-r border-neutral-800 z-[70] flex flex-col shadow-2xl md:w-[380px] w-full text-white">
       {/* Header */}
       <div className="p-6 pb-2">
         <div className="flex items-center justify-between mb-5">

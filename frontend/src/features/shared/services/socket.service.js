@@ -1,12 +1,14 @@
 import { io } from "socket.io-client";
+import { BASE_URL } from "./apiConfig";
 
 let socket = null;
 
-export const connectSocket = () => {
+export const connectSocket = (userId) => {
     if (socket && socket.connected) return socket;
 
-    socket = io("http://localhost:3000", {
-        withCredentials: true
+    socket = io(BASE_URL, {
+        withCredentials: true,
+        query: { userId }
     });
 
     socket.on("connect", () => {

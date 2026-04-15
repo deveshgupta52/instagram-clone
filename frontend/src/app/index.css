@@ -15,8 +15,13 @@
 }
 
 /* Custom Scrollbar */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #111111 transparent;
+}
+
 .custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
+  width: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
@@ -24,16 +29,28 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #1a1a1a;
+  background: #111111;
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #2a2a2a;
+  background: #222222;
 }
 
 body {
   margin: 0;
   padding: 0;
   color: whitesmoke;
+  font-family: Helvetica !important;
+}
+
+@keyframes look-around {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(4px, 0); }
+  50% { transform: translate(0, 0); }
+  75% { transform: translate(-4px, 0); }
+}
+
+.animate-look {
+  animation: look-around 4s infinite ease-in-out;
 }

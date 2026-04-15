@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../hooks/useAuth'
+import { useSelector, useDispatch } from 'react-redux'
+import { setError } from '../auth.slice'
 import logo from '../../../assets/logo.png'
+import { Loader2, CheckCircle2, XCircle, AlertCircle } from 'lucide-react'
 
 const CommunityIllustration = () => (
   <div className="relative w-full h-80 mb-8 flex items-center justify-center">
@@ -70,70 +73,132 @@ const Register = () => {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  
+  // Username availability state
+  const [availability, setAvailability] = useState('idle') // 'idle' | 'checking' | 'available' | 'taken'
+  
   const navigate = useNavigate()
-  const { handleRegister, loading } = useAuth()
+  const dispatch = useDispatch()
+  const { handleRegister, handleCheckUsername } = useAuth()
+  const { loading, error } = useSelector(state => state.auth)
+
+  // Clear errors on mount
+  useEffect(() => {
+    dispatch(setError(null))
+  }, [dispatch])
+
+  // Debounced username check
+  useEffect(() => {
+    if (!username) {
+      setAvailability('idle')
+      return
+    }
+
+    if (username.length < 3) {
+      setAvailability('idle')
+      return
+    }
+
+    setAvailability('checking')
+    const timeoutId = setTimeout(async () => {
+      const response = await handleCheckUsername(username)
+      if (response.available) {
+        setAvailability('available')
+      } else {
+        setAvailability('taken')
+      }
+    }, 500)
+
+    return () => clearTimeout(timeoutId)
+  }, [username])
 
   async function handleSubmit(e) {
+    if (availability === 'taken') return
     e.preventDefault()
     await handleRegister(username, email, password)
     navigate('/')
   }
 
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-gradient-to-b from-primary-900 to-primary-800 flex items-center justify-center">
-        <h1 className="text-3xl font-bold text-primary-500">Creating your account...</h1>
-      </main>
-    )
-  }
+  // Remove blocking loading screen
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-primary-900 via-primary-800 to-primary-900 flex items-center justify-center p-4">
+    <main className="min-h-screen bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 flex items-center justify-center p-4">
       <div className="w-full max-w-5xl">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          
+
           {/* Left side - Illustration */}
           <div className="hidden md:flex flex-col items-center justify-center">
-            <h2 className="text-4xl font-bold text-primary-500 mb-4 text-center">
+            <h2 className="text-4xl mb-4 text-center">
               Join the Network
             </h2>
             <CommunityIllustration />
-            <p className="text-primary-600 text-center text-lg font-medium">
+            <p className="text-center text-md">
               Create your account and start connecting
             </p>
           </div>
 
           {/* Right side - Register Form */}
-          <div className="bg-gradient-to-b from-primary-800 to-primary-700 rounded-2xl p-8 shadow-2xl border border-primary-600 border-opacity-30">
+          <div className="bg-gradient-to-b from-neutral-950 rounded-2xl p-8">
             <div className="mb-8 text-center flex flex-col items-center">
               <img src={logo} alt="Radius" className="w-16 h-16 mb-4" />
-              <h1 className="text-4xl font-bold text-white mb-2 tracking-tight">
+              <h1 className="text-4xl font-medium text-white mb-2 tracking-tight">
                 Radius
               </h1>
-              <p className="text-primary-400">Create a new account</p>
+              <p className="text-primary-400">create new account</p>
             </div>
+
+            {/* Error Message */}
+            {error && (
+              <div className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-lg flex items-center gap-3 text-red-500 animate-in fade-in slide-in-from-top-2 duration-300">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <p className="text-sm font-medium">{error}</p>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {/* Username Input */}
-              <div>
-                <label className="block text-sm font-semibold text-primary-300 mb-2">
+              <div className="space-y-1">
+                <label className="block text-sm text-primary-300 mb-2 font-medium">
                   Username
                 </label>
-                <input
-                  onChange={(e) => { setUsername(e.target.value) }}
-                  type="text"
-                  name="username"
-                  id="username"
-                  placeholder="Choose a username"
-                  value={username}
-                  className="w-full rounded-lg border-2 border-primary-600 border-opacity-30 bg-primary-900 bg-opacity-50 px-4 py-3 text-white placeholder:text-primary-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-opacity-50 transition"
-                  required
-                />
+                <div className="relative flex items-center">
+                  <input
+                    onChange={(e) => { setUsername(e.target.value) }}
+                    type="text"
+                    name="username"
+                    id="username"
+                    placeholder="Choose a username"
+                    value={username}
+                    className={`w-full rounded-lg px-4 py-3 pr-12 text-white bg-neutral-950 outline-none border transition-all ${
+                      availability === 'available' ? 'border-green-500/50' : 
+                      availability === 'taken' ? 'border-red-500/50' : 
+                      'border-transparent'
+                    }`}
+                    required
+                  />
+                  <div className="absolute right-4">
+                    {availability === 'checking' && (
+                      <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
+                    )}
+                    {availability === 'available' && (
+                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    )}
+                    {availability === 'taken' && (
+                      <XCircle className="w-5 h-5 text-red-500" />
+                    )}
+                  </div>
+                </div>
+                {availability === 'taken' && (
+                  <p className="text-xs text-red-500 ml-1 mt-1 font-medium">Username is already taken</p>
+                )}
+                {availability === 'available' && (
+                  <p className="text-xs text-green-500 ml-1 mt-1 font-medium">Username is available!</p>
+                )}
               </div>
 
               {/* Email Input */}
               <div>
-                <label className="block text-sm font-semibold text-primary-300 mb-2">
+                <label className="block text-sm text-primary-300 mb-2">
                   Email
                 </label>
                 <input
@@ -143,14 +208,15 @@ const Register = () => {
                   id="email"
                   placeholder="Enter your email address"
                   value={email}
-                  className="w-full rounded-lg border-2 border-primary-600 border-opacity-30 bg-primary-900 bg-opacity-50 px-4 py-3 text-white placeholder:text-primary-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-opacity-50 transition"
+                  className="w-full rounded-lg px-4 py-3 pr-12 text-white bg-neutral-950 outline-none border border-transparent focus:border-neutral-700 transition"
+                  disabled={loading}
                   required
                 />
               </div>
 
               {/* Password Input */}
               <div>
-                <label className="block text-sm font-semibold text-primary-300 mb-2">
+                <label className="block text-sm text-primary-300 mb-2">
                   Password
                 </label>
                 <div className="relative">
@@ -161,7 +227,8 @@ const Register = () => {
                     id="password"
                     placeholder="Create a password"
                     value={password}
-                    className="w-full rounded-lg border-2 border-primary-600 border-opacity-30 bg-primary-900 bg-opacity-50 px-4 py-3 pr-12 text-white placeholder:text-primary-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-opacity-50 transition"
+                    className="w-full rounded-lg px-4 py-3 pr-12 text-white bg-neutral-950 outline-none border border-transparent focus:border-neutral-700 transition"
+                    disabled={loading}
                     required
                   />
                   <button
@@ -187,9 +254,17 @@ const Register = () => {
               {/* Register Button */}
               <button
                 type="submit"
-                className="w-full mt-8 rounded-lg bg-gradient-to-r from-primary-600 to-primary-500 px-6 py-3 font-bold text-primary-900 hover:from-primary-500 hover:to-primary-400 transition duration-300 shadow-lg hover:shadow-xl transform hover:scale-105"
+                disabled={loading || availability === 'taken'}
+                className="w-full mt-8 rounded-lg bg-white px-6 py-3 font-bold text-primary-900 hover:bg-neutral-200 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Create Account
+                {loading ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  "Create Account"
+                )}
               </button>
             </form>
 
@@ -202,11 +277,11 @@ const Register = () => {
 
             {/* Login Link */}
             <div className="text-center">
-              <p className="text-primary-300">
+              <p className="text-sm">
                 Already have an account?{' '}
                 <Link
                   to="/login"
-                  className="font-bold text-primary-500 hover:text-primary-400 transition"
+                  className="text-sm text-blue-500"
                 >
                   Sign in here
                 </Link>
@@ -220,4 +295,3 @@ const Register = () => {
 }
 
 export default Register
-

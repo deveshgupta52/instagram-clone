@@ -1,32 +1,54 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { X, Search as SearchIcon, Loader2 } from 'lucide-react'
+import { X, Search as SearchIcon, Loader2, MapPin } from 'lucide-react'
 import { useSearch } from '../hooks/useSearch'
 import { useSelector } from 'react-redux'
 import { useNavigate } from 'react-router'
+import { getDistance } from '../../utils/getDistance'
 
-const SearchResultItem = ({ user, onClick }) => (
-  <div 
-    onClick={() => onClick(user.username)}
-    className="flex items-center gap-3 p-3 hover:bg-neutral-900 rounded-lg cursor-pointer transition-colors"
-  >
-    <div className="w-11 h-11 rounded-full overflow-hidden bg-neutral-800 flex-shrink-0">
-      <img
-        src={user.profileImage || "https://via.placeholder.com/150"}
-        alt={user.username}
-        className="w-full h-full object-cover"
-      />
+const SearchResultItem = ({ user, onClick, currentUserLocation }) => {
+  // Calculate distance if both locations are available
+  const distance = (() => {
+    if (!currentUserLocation || !user.location?.coordinates) return null
+    const [userLng, userLat] = user.location.coordinates
+    return getDistance(
+      currentUserLocation.latitude,
+      currentUserLocation.longitude,
+      userLat,
+      userLng
+    )
+  })()
+
+  return (
+    <div
+      onClick={() => onClick(user.username)}
+      className="flex items-center gap-3 p-3 hover:bg-neutral-900 rounded-lg cursor-pointer transition-colors"
+    >
+      <div className="w-11 h-11 rounded-full overflow-hidden bg-neutral-800 flex-shrink-0">
+        <img
+          src={user.profileImage || "https://via.placeholder.com/150"}
+          alt={user.username}
+          className="w-full h-full object-cover"
+        />
+      </div>
+      <div className="flex flex-col flex-1 min-w-0">
+        <span className="text-sm font-bold">{user.username}</span>
+        <span className="text-xs text-neutral-400 truncate">{user.bio || ""}</span>
+      </div>
+      {distance !== null && (
+        <div className="flex items-center gap-1 text-neutral-500 shrink-0">
+          <MapPin size={11} />
+          <span className="text-[11px]">{distance.toFixed(1)} km</span>
+        </div>
+      )}
     </div>
-    <div className="flex flex-col">
-      <span className="text-sm font-bold">{user.username}</span>
-      <span className="text-xs text-neutral-400">{user.bio || ""}</span>
-    </div>
-  </div>
-)
+  )
+}
 
 const SearchDrawer = ({ isOpen, onClose }) => {
   const [searchQuery, setSearchQuery] = useState('')
   const { handleSearchUser } = useSearch()
   const { users, loading } = useSelector((state) => state.search)
+  const { currentUserLocation } = useSelector((state) => state.location)
   const debounceTimer = useRef(null)
   const navigate = useNavigate()
 
@@ -61,9 +83,7 @@ const SearchDrawer = ({ isOpen, onClose }) => {
   if (!isOpen) return null
 
   return (
-    <div
-      className={`fixed top-0 left-[72px] h-screen bg-black border-r border-neutral-800 z-40 transition-all duration-300 ease-in-out flex flex-col shadow-2xl w-[380px] text-white`}
-    >
+    <div className="fixed top-0 md:left-[72px] left-0 h-screen bg-black border-r border-neutral-800 z-[70] flex flex-col shadow-2xl md:w-[380px] w-full text-white transition-all duration-300">
       <div className="p-6 pb-4">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-2xl font-bold">Search</h2>
@@ -111,6 +131,7 @@ const SearchDrawer = ({ isOpen, onClose }) => {
                 key={user._id}
                 user={user}
                 onClick={handleUserClick}
+                currentUserLocation={currentUserLocation}
               />
             ))
           )}

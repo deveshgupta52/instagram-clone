@@ -1,11 +1,14 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Post from '../components/Post'
 import { usePost } from '../hooks/usePost'
 import { useSelector } from 'react-redux'
+import Modal from '../../shared/components/Modal'
+import PostDetailContent from '../../profile/components/PostDetailContent'
 
 const Feed = () => {
   const { feed, loading } = useSelector((state) => state.post)
   const { handleGetFeed, useSocketLikeUpdates } = usePost()
+  const [activePost, setActivePost] = useState(null)
 
   useEffect(() => {
     handleGetFeed()
@@ -22,11 +25,31 @@ const Feed = () => {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-[470px] mx-auto">
-      {feed?.map((post) => (
-        <Post key={post._id} post={post} />
-      ))}
-    </div>
+    <>
+      <div className="flex flex-col gap-6 max-w-[470px] mx-auto">
+        {feed?.map((post) => (
+          <Post
+            key={post._id}
+            post={post}
+            onCommentClick={(p) => setActivePost(p)}
+          />
+        ))}
+      </div>
+
+      {/* Comment/Post Detail Modal */}
+      <Modal
+        isOpen={!!activePost}
+        onClose={() => setActivePost(null)}
+        maxWidth="max-w-4xl"
+      >
+        {activePost && (
+          <PostDetailContent
+            post={activePost}
+            user={activePost.user}
+          />
+        )}
+      </Modal>
+    </>
   )
 }
 

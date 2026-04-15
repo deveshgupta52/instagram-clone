@@ -9,13 +9,11 @@ import EditProfile from '../features/profile/pages/EditProfile'
 import Protected from '../features/auth/components/Protected'
 import Chat from '../features/chat/pages/Chat'
 import Explore from '../features/explore/pages/Explore'
+import NearbyUsersPage from '../features/nearest-user/pages/NearbyUsersPage'
+import MainLayout from '../features/shared/components/MainLayout'
 
 
 export const router = createBrowserRouter([
-    {
-        path: '/',
-        element: <Protected><Dashboard /></Protected>
-    },
     {
         path: "/login",
         element: <Login />
@@ -25,23 +23,37 @@ export const router = createBrowserRouter([
         element: <Register />
     },
     {
-        path: '/create-post',
-        element: <Protected><CreatePost /></Protected>
-    },
-    {
-        path: '/profile/:username',
-        element: <Protected><Profile /></Protected>
-    },
-    {
-        path: '/edit-profile',
-        element: <Protected><EditProfile /></Protected>
-    },
-    {
-        path: '/messages',
-        element: <Protected><Chat /></Protected>
-    },
-    {
-        path: '/explore',
-        element: <Protected><Explore /></Protected>
+        path: '/',
+        element: <Protected><MainLayout /></Protected>,
+        children: [
+            {
+                index: true,
+                element: <Dashboard />
+            },
+            {
+                path: 'create-post',
+                element: <CreatePost />
+            },
+            {
+                path: 'profile/:username',
+                element: <Profile />
+            },
+            {
+                path: 'edit-profile',
+                element: <EditProfile />
+            },
+            {
+                path: 'messages',
+                element: <Chat />
+            },
+            {
+                path: 'explore',
+                element: <Explore />
+            },
+            {
+                path: 'nearby-users',
+                element: <NearbyUsersPage />
+            }
+        ]
     }
 ])

@@ -21,6 +21,12 @@ postRouter.get('/',identifyUser,getPostController)
 
 postRouter.get('/feed',identifyUser,getFeedController)
 
+/**
+ * @route GET /api/posts/details/:postid
+ * @desc get all the post created in database
+ * @access private
+ */
+
 postRouter.get('/details/:postid',identifyUser,getPostDetailsController)
 
 postRouter.post('/like/:postid',identifyUser,likePostController)

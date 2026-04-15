@@ -15,7 +15,12 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['BrandFont', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        brand: ['BrandFont', 'sans-serif'],
+      },
       colors: {
+
         brand: "var(--color-brand)",
         primary: {
           DEFAULT: "var(--color-primary)",
