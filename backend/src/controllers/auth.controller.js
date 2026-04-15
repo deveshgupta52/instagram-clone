@@ -24,7 +24,6 @@ const hashedPassword=await bcrypt.hash(password,10)
 
    const user=await userModel.create({
     username,
-    _id:user._id,
     email,
     password:hashedPassword,
     bio,
