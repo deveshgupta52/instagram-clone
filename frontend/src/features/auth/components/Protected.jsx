@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Navigate } from 'react-router'
 import { useSelector } from 'react-redux'
 import { connectSocket, disconnectSocket } from '../../shared/services/socket.service'
+import LoadingScreen from '../../shared/components/LoadingScreen'
 
 const Protected = ({children}) => {
     const {user, loading}=useSelector((state)=>state.auth)
@@ -16,7 +17,7 @@ const Protected = ({children}) => {
     },[user])
 
     if(loading){
-        return <div>Loading...</div>
+        return <LoadingScreen />
     }
 
     if(!user && !loading){

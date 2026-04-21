@@ -54,3 +54,35 @@ body {
 .animate-look {
   animation: look-around 4s infinite ease-in-out;
 }
+
+@keyframes radar-fade {
+  0%, 100% { 
+    opacity: 0; 
+    transform: scale(0.5); 
+  }
+  15%, 85% { 
+    opacity: 0; 
+  }
+  50% { 
+    opacity: 1; 
+    transform: scale(1); 
+  }
+}
+
+.radar-fade {
+  animation: radar-fade 4s infinite;
+  animation-fill-mode: both;
+}
+
+@keyframes radar-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar-spin {
+  animation: radar-spin 3s linear infinite;
+}
